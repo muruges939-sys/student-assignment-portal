@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Dashboard - Student Assignment Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-surface">
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-icon">🎓</span>
+                <span class="logo-text">Faculty Portal • Student Assignment Portal</span>
+            </div>
+            <div class="user-meta">
+                <span class="user-badge">Faculty: <strong>{{ faculty.full_name }}</strong></span>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-layout">
+        <!-- Faculty Banner & Stats -->
+        <section class="faculty-banner">
+            <div class="banner-left">
+                <h2>Faculty Control Center</h2>
+                <p class="subtitle">{{ faculty.department }} • {{ faculty.college_name }}</p>
+            </div>
+            <div class="stats-cards-row">
+                <div class="metric-card">
+                    <span class="metric-number">{{ students|length }}</span>
+                    <span class="metric-label">Registered Students</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-number">{{ assignments|length }}</span>
+                    <span class="metric-label">Active Assignments</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-number">{{ submissions|length }}</span>
+                    <span class="metric-label">Total Submissions</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Submissions Tracking Section -->
+        <section class="section-container">
+            <div class="section-header">
+                <div>
+                    <h3>Student Assignment Submissions Tracking</h3>
+                    <p class="subtitle">Search, inspect and track all submitted student coursework</p>
+                </div>
+                <!-- Search & Filters -->
+                <div class="filter-controls">
+                    <input type="text" id="facultySearchInput" class="search-input" placeholder="🔍 Search by student name or roll no..." onkeyup="filterSubmissionsTable()">
+                    <select id="assignmentFilter" class="filter-select" onchange="filterSubmissionsTable()">
+                        <option value="">All Assignments</option>
+                        {% for asg in assignments %}
+                            <option value="{{ asg.title }}">{{ asg.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Submissions Table -->
+            <div class="table-responsive">
+                <table class="data-table" id="submissionsTable">
+                    <thead>
+                        <tr>
+                            <th>Roll No</th>
+                            <th>Student Name</th>
+                            <th>Email</th>
+                            <th>Assignment</th>
+                            <th>Status</th>
+                            <th>Submitted Date</th>
+                            <th>File / Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if submissions %}
+                            {% for sub in submissions %}
+                            <tr>
+                                <td><span class="roll-badge">{{ sub.roll_number }}</span></td>
+                                <td class="font-medium">{{ sub.student_name }}</td>
+                                <td class="text-muted">{{ sub.get('email', '-') }}</td>
+                                <td><span class="assignment-tag">{{ sub.assignment_title }}</span></td>
+                                <td>
+                                    <span class="status-badge status-success">✓ {{ sub.submission_status }}</span>
+                                </td>
+                                <td class="text-muted">{{ sub.submission_date }}</td>
+                                <td>
+                                    <a href="{{ sub.file_path }}" class="btn-file-link" target="_blank">
+                                        📄 {{ sub.file_name }}
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr class="no-data-row">
+                                <td colspan="7" class="text-center">No student submissions recorded yet.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Registered Students Directory -->
+        <section class="section-container">
+            <div class="section-header">
+                <div>
+                    <h3>Registered Students Directory</h3>
+                    <p class="subtitle">Complete roster of students registered in the MongoDB database</p>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Roll Number</th>
+                            <th>Full Name</th>
+                            <th>College</th>
+                            <th>Department</th>
+                            <th>Email</th>
+                            <th>Registered On</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for std in students %}
+                        <tr>
+                            <td><strong class="roll-badge">{{ std.roll_number }}</strong></td>
+                            <td>{{ std.full_name }}</td>
+                            <td class="text-muted">{{ std.college_name }}</td>
+                            <td><span class="dept-badge">{{ std.department }}</span></td>
+                            <td class="text-muted">{{ std.email }}</td>
+                            <td class="text-muted">{{ std.registered_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 Student Assignment Portal • College Project • Python Flask & MongoDB</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

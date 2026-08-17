@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Student Assignment Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-surface">
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-icon">🎓</span>
+                <span class="logo-text">Student Assignment Portal</span>
+            </div>
+            <div class="user-meta">
+                <span class="user-badge">Student: <strong>{{ student.full_name }}</strong> ({{ student.roll_number }})</span>
+                <a href="{{ url_for('submit_assignment') }}" class="btn btn-primary btn-sm">+ Submit Assignment</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-layout">
+        <!-- Student Header Card -->
+        <section class="profile-card">
+            <div class="profile-avatar">👨‍🎓</div>
+            <div class="profile-details">
+                <h2>{{ student.full_name }}</h2>
+                <div class="profile-tags">
+                    <span class="tag">🆔 Roll: {{ student.roll_number }}</span>
+                    <span class="tag">🏛️ {{ student.college_name }}</span>
+                    <span class="tag">📚 {{ student.department }}</span>
+                    <span class="tag">✉️ {{ student.email }}</span>
+                </div>
+            </div>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Assignments Grid -->
+        <section class="section-container">
+            <div class="section-header">
+                <div>
+                    <h3>Available Course Assignments</h3>
+                    <p class="subtitle">Review assigned tasks and submit your solutions before the due date</p>
+                </div>
+                <div class="stats-pills">
+                    <span class="pill pill-total">Total: {{ assignments|length }}</span>
+                    <span class="pill pill-submitted">Submitted: {{ submissions|length }}</span>
+                    <span class="pill pill-pending">Pending: {{ (assignments|length) - (submissions|length) }}</span>
+                </div>
+            </div>
+
+            <div class="assignments-grid">
+                {% for asg in assignments %}
+                <div class="assignment-card {% if asg.status == 'Submitted' %}card-submitted{% endif %}">
+                    <div class="card-top">
+                        <span class="subject-badge">{{ asg.subject }}</span>
+                        {% if asg.status == 'Submitted' %}
+                            <span class="status-badge status-success">✓ Submitted</span>
+                        {% else %}
+                            <span class="status-badge status-warning">⏳ Pending Submission</span>
+                        {% endif %}
+                    </div>
+
+                    <h4 class="assignment-title">{{ asg.title }}</h4>
+                    <p class="assignment-desc">{{ asg.description }}</p>
+
+                    <div class="assignment-meta-row">
+                        <div class="meta-item">
+                            <span class="meta-label">Due Date:</span>
+                            <span class="meta-value text-danger">📅 {{ asg.due_date }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Max Marks:</span>
+                            <span class="meta-value">🎯 {{ asg.max_marks }} pts</span>
+                        </div>
+                    </div>
+
+                    <div class="card-bottom">
+                        {% if asg.status == 'Submitted' %}
+                            <div class="submission-info">
+                                <p class="file-info">📄 <strong>File:</strong> {{ asg.submission.file_name }}</p>
+                                <p class="date-info">🕒 Submitted on: {{ asg.submission.submission_date }}</p>
+                                {% if asg.submission.grade %}
+                                    <div class="grade-banner">Grade: <strong>{{ asg.submission.grade }}</strong> - {{ asg.submission.feedback or 'Good work' }}</div>
+                                {% endif %}
+                            </div>
+                            <a href="{{ url_for('submit_assignment', id=asg._id) }}" class="btn btn-secondary btn-block">Resubmit File</a>
+                        {% else %}
+                            <a href="{{ url_for('submit_assignment', id=asg._id) }}" class="btn btn-primary btn-block">Submit Assignment →</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 Student Assignment Portal • College Project • Python Flask & MongoDB</p>
+    </footer>
+</body>
+</html>

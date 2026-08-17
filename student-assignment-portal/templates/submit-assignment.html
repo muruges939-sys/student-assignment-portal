@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Assignment - Student Assignment Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-surface">
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-icon">🎓</span>
+                <span class="logo-text">Student Assignment Portal</span>
+            </div>
+            <div class="user-meta">
+                <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline btn-sm">← Back to Dashboard</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="auth-card submission-form-card">
+            <div class="auth-header">
+                <div class="portal-badge">File Submission</div>
+                <h2>Upload Assignment Document</h2>
+                <p class="subtitle">Select your course assignment and attach your completed work</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('submit_assignment') }}" method="POST" enctype="multipart/form-data" class="auth-form" id="submissionForm">
+                <!-- Assignment Selection -->
+                <div class="form-group">
+                    <label for="assignment_id">Select Assignment <span class="required">*</span></label>
+                    <select id="assignment_id" name="assignment_id" required onchange="handleAssignmentChange(this)">
+                        <option value="" disabled {% if not selected_id %}selected{% endif %}>-- Choose an Assignment --</option>
+                        {% for asg in assignments %}
+                            <option value="{{ asg._id }}" {% if selected_id == asg._id %}selected{% endif %}>
+                                {{ asg.subject }}: {{ asg.title }} (Due: {{ asg.due_date }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Student Auto Info Display -->
+                <div class="student-info-strip">
+                    <div><strong>Student:</strong> {{ student.full_name }}</div>
+                    <div><strong>Roll No:</strong> {{ student.roll_number }}</div>
+                    <div><strong>Dept:</strong> {{ student.department }}</div>
+                </div>
+
+                <!-- File Upload Dropzone -->
+                <div class="form-group">
+                    <label>Attach Assignment File <span class="required">*</span></label>
+                    <div class="dropzone" id="dropzone">
+                        <input type="file" name="file" id="fileInput" accept=".pdf,.doc,.docx,.ppt,.pptx" required onchange="handleFileSelect(this)">
+                        <div class="dropzone-content">
+                            <span class="upload-icon">📁</span>
+                            <h4>Drag & Drop your assignment file here</h4>
+                            <p class="text-muted">or click to browse from your device</p>
+                            <span class="format-pill">Accepted: PDF, DOC, DOCX, PPT, PPTX (Max 25MB)</span>
+                        </div>
+                        <div class="file-preview-pill" id="filePreview" style="display: none;">
+                            <span id="previewFileName">filename.pdf</span>
+                            <span id="previewFileSize" class="text-muted">(1.2 MB)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Submission Remarks / Notes (Optional)</label>
+                    <textarea id="notes" name="notes" rows="3" placeholder="Add any notes, assumptions, or comments for the faculty..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" id="submitBtn">Submit Assignment Now</button>
+            </form>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 Student Assignment Portal • College Project • Python Flask & MongoDB</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

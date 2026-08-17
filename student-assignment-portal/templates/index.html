@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Student Assignment Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-surface">
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-icon">🎓</span>
+                <span class="logo-text">Student Assignment Portal</span>
+            </div>
+            <div class="nav-links">
+                <a href="{{ url_for('register') }}" class="btn btn-outline">Student Register</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="portal-badge">Academic Portal</div>
+                <h2>Account Sign In</h2>
+                <p class="subtitle">Access your course assignments and submission records</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('login') }}" method="POST" class="auth-form" id="loginForm">
+                <div class="role-selector">
+                    <label class="role-option active" id="roleStudent">
+                        <input type="radio" name="role" value="student" checked onchange="toggleRole('student')">
+                        <span>👨‍🎓 Student</span>
+                    </label>
+                    <label class="role-option" id="roleFaculty">
+                        <input type="radio" name="role" value="faculty" onchange="toggleRole('faculty')">
+                        <span>👨‍🏫 Faculty</span>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Institutional Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="e.g. rahul.sharma@college.edu" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+            </form>
+
+            <div class="auth-footer">
+                <p>New student? <a href="{{ url_for('register') }}">Create an account here</a></p>
+                <div class="demo-hints">
+                    <strong>Demo Credentials:</strong>
+                    <div class="demo-tags">
+                        <span onclick="fillDemo('rahul.sharma@college.edu', 'password123', 'student')">🎓 Rahul (Student)</span>
+                        <span onclick="fillDemo('faculty@college.edu', 'faculty123', 'faculty')">👨‍🏫 Faculty Demo</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 Student Assignment Portal • College Project • Python Flask & MongoDB</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
